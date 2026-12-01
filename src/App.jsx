@@ -7,7 +7,6 @@ export default function App() {
       <header className="app-header">
         <div className="container">
           <h1>Gestor de Tareas</h1>
-          <p>React + Vite + JSONPlaceholder</p>
         </div>
       </header>
 
