@@ -220,3 +220,25 @@ body {
 @media (max-width: 600px) {
   .task-item { flex-direction: column; align-items: stretch; }
 }
+
+/* Formulario nueva tarea y edición */
+.add-form { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+.add-form input, .edit-input {
+  flex: 1;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+.btn-secondary {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.task-actions { display: flex; gap: 0.5rem; align-items: center; }
+.edit-row { display: flex; gap: 0.5rem; flex: 1; }
+@media (max-width: 600px) {
+  .add-form { flex-direction: column; }
+}

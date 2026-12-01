@@ -14,7 +14,8 @@ Aplicación web con **React + Vite** que carga tareas desde la API pública **JS
 - `src/pages/TasksPage.jsx`: página principal, estados (cargando/error/vacío/datos) y lógica de filtros.
 - `src/components/TaskFilters.jsx`: búsqueda, filtro por estado y botón recargar.
 - `src/components/TaskCounters.jsx`: contadores por estado.
-- `src/components/TaskItem.jsx`: una tarea con selector para cambiar su estado.
+- `src/components/TaskItem.jsx`: una tarea con selector de estado y edición de nombre.
+- `src/components/AddTaskForm.jsx`: formulario para crear tareas nuevas.
 - `src/components/StatusMessage.jsx`: mensajes de carga, error y vacío.
 
 ## Instalación y ejecución
@@ -28,5 +29,7 @@ Producción: `npm run build`.
 - Listado de tareas desde la API.
 - Filtro por estado (pendiente, en progreso, completada) y búsqueda por texto.
 - Cambio de estado de cada tarea (se refleja al instante y se envía a la API).
+- Agregar tareas nuevas con un formulario (validación de nombre vacío).
+- Renombrar tareas existentes con el botón Renombrar.
 - Contadores por estado.
 - Estados de interfaz: cargando, error (con reintentar), sin datos y datos cargados.

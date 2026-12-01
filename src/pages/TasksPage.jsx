@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { fetchTasks, updateTaskStatus } from '../services/taskService';
+import { fetchTasks, updateTaskStatus, createTask, updateTaskTitle } from '../services/taskService';
+import { AddTaskForm } from '../components/AddTaskForm';
 import { TaskFilters } from '../components/TaskFilters';
 import { TaskCounters } from '../components/TaskCounters';
 import { TaskItem } from '../components/TaskItem';
@@ -47,6 +48,33 @@ export function TasksPage() {
     }
   };
 
+  // Crea una tarea nueva: aparece arriba de la lista y se envía a la API.
+  const handleAdd = async (title) => {
+    const previous = tasks;
+    setActionError('');
+    const newTask = { id: Date.now(), title, status: 'pendiente' };
+    setTasks([newTask, ...tasks]);
+    try {
+      await createTask(title);
+    } catch (err) {
+      setTasks(previous);
+      setActionError(err.message);
+    }
+  };
+
+  // Cambia el nombre de una tarea.
+  const handleRename = async (id, title) => {
+    const previous = tasks;
+    setActionError('');
+    setTasks(tasks.map((t) => (t.id === id ? { ...t, title } : t)));
+    try {
+      await updateTaskTitle(id, title);
+    } catch (err) {
+      setTasks(previous);
+      setActionError(err.message);
+    }
+  };
+
   const filteredTasks = tasks.filter((t) => {
     const matchesSearch = t.title.toLowerCase().includes(searchTerm.toLowerCase().trim());
     const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
@@ -71,6 +99,7 @@ export function TasksPage() {
       {!loading && !error && tasks.length > 0 && (
         <>
           <TaskCounters tasks={tasks} />
+          <AddTaskForm onAdd={handleAdd} />
           <TaskFilters
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
@@ -91,7 +120,12 @@ export function TasksPage() {
           ) : (
             <ul className="task-list" aria-label="Lista de tareas">
               {filteredTasks.map((task) => (
-                <TaskItem key={task.id} task={task} onChangeStatus={handleChangeStatus} />
+                <TaskItem
+                  key={task.id}
+                  task={task}
+                  onChangeStatus={handleChangeStatus}
+                  onRename={handleRename}
+                />
               ))}
             </ul>
           )}

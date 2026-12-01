@@ -31,3 +31,27 @@ export async function updateTaskStatus(id, status) {
     throw new Error('No se pudo actualizar la tarea en el servidor.');
   }
 }
+
+// POST: crea una tarea nueva (JSONPlaceholder responde pero no la guarda de verdad).
+export async function createTask(title) {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, completed: false }),
+  });
+  if (!response.ok) {
+    throw new Error('No se pudo crear la tarea en el servidor.');
+  }
+}
+
+// PATCH: cambia el nombre de una tarea.
+export async function updateTaskTitle(id, title) {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) {
+    throw new Error('No se pudo renombrar la tarea en el servidor.');
+  }
+}
