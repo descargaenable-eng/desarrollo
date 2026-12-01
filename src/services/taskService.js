@@ -1,35 +1,95 @@
-// Servicio: aquí viven los datos de las tareas.
-// Las tareas se guardan en el navegador (localStorage), así lo que creas,
-// renombras o eliminas se queda guardado aunque recargues la página.
-const STORAGE_KEY = 'gestor-tareas';
+// Servicio: aquí vive todo el consumo asíncrono de la API (JSONPlaceholder).
 const API_URL = 'https://jsonplaceholder.typicode.com/todos';
 
-// Pequeña espera para simular una operación asíncrona (y ver el "cargando").
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// JSONPlaceholder devuelve los títulos en latín (texto de relleno),
+// así que los reemplazamos por estos títulos en español.
+// La posición en la lista corresponde al id de la tarea (1 a 20).
+const TITULOS_ES = [
+  'Definir los requisitos del proyecto',
+  'Diseñar el boceto de la interfaz',
+  'Crear el repositorio en GitHub',
+  'Configurar el entorno de desarrollo',
+  'Maquetar la pantalla principal',
+  'Crear el componente de tarjeta de tarea',
+  'Crear las columnas del tablero kanban',
+  'Conectar la aplicación con la API',
+  'Mostrar un indicador de carga',
+  'Manejar los errores de las peticiones',
+  'Agregar el formulario de nueva tarea',
+  'Validar los campos del formulario',
+  'Permitir editar el nombre de una tarea',
+  'Permitir eliminar tareas',
+  'Cambiar el estado de las tareas',
+  'Ajustar el diseño para celulares',
+  'Probar la aplicación en el navegador',
+  'Corregir los errores encontrados',
+  'Redactar la documentación del proyecto',
+  'Preparar la sustentación',
+];
 
-// Lee las tareas guardadas. La primera vez devuelve una lista vacía.
-export async function loadTasks() {
-  await wait(400);
-  const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? JSON.parse(saved) : [];
+// Convierte cada tarea de la API (JSON) al formato que usa nuestra interfaz.
+// La API solo trae completed true/false, así que repartimos las pendientes
+// entre "pendiente" y "en progreso" para tener 3 estados tipo kanban.
+function mapTask(todo, index) {
+  let status = 'completada';
+  if (!todo.completed) status = index % 3 === 0 ? 'en-progreso' : 'pendiente';
+
+  // Si no hay traducción para ese id, se usa un nombre genérico en español.
+  const title = TITULOS_ES[todo.id - 1] ?? `Tarea ${todo.id}`;
+
+  return { id: todo.id, title, status };
 }
 
-// Guarda la lista completa de tareas.
-export async function saveTasks(tasks) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-}
-
-// Opcional: trae tareas de ejemplo desde la API pública (fetch + async/await).
-export async function fetchSampleTasks() {
-  const response = await fetch(`${API_URL}?_limit=10`);
+// GET: carga las tareas con async/await.
+export async function fetchTasks() {
+  const response = await fetch(`${API_URL}?_limit=${TITULOS_ES.length}`);
   if (!response.ok) {
-    throw new Error(`Error HTTP ${response.status}: no se pudieron cargar las tareas de ejemplo.`);
+    throw new Error(`Error HTTP ${response.status}: no se pudieron cargar las tareas.`);
   }
   const data = await response.json();
-  // La API solo trae completed true/false; lo convertimos a nuestros estados.
-  return data.map((todo, index) => ({
-    id: Date.now() + index,
-    title: todo.title,
-    status: todo.completed ? 'completada' : index % 3 === 0 ? 'en-progreso' : 'pendiente',
-  }));
+  return data.map(mapTask);
+}
+
+// POST: crea una tarea nueva (JSONPlaceholder responde pero no la guarda de verdad).
+export async function createTask(title) {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, completed: false }),
+  });
+  if (!response.ok) {
+    throw new Error('No se pudo crear la tarea en el servidor.');
+  }
+}
+
+// PATCH: avisa a la API del cambio de estado (JSONPlaceholder lo simula).
+export async function updateTaskStatus(id, status) {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed: status === 'completada' }),
+  });
+  if (!response.ok) {
+    throw new Error('No se pudo actualizar la tarea en el servidor.');
+  }
+}
+
+// PATCH: cambia el nombre de una tarea.
+export async function updateTaskTitle(id, title) {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title }),
+  });
+  if (!response.ok) {
+    throw new Error('No se pudo renombrar la tarea en el servidor.');
+  }
+}
+
+// DELETE: elimina una tarea (JSONPlaceholder lo simula).
+export async function deleteTask(id) {
+  const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+  if (!response.ok) {
+    throw new Error('No se pudo eliminar la tarea en el servidor.');
+  }
 }
