@@ -55,3 +55,11 @@ export async function updateTaskTitle(id, title) {
     throw new Error('No se pudo renombrar la tarea en el servidor.');
   }
 }
+
+// DELETE: elimina una tarea (JSONPlaceholder lo simula).
+export async function deleteTask(id) {
+  const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+  if (!response.ok) {
+    throw new Error('No se pudo eliminar la tarea en el servidor.');
+  }
+}

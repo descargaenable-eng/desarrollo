@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchTasks, updateTaskStatus, createTask, updateTaskTitle } from '../services/taskService';
+import { fetchTasks, updateTaskStatus, createTask, updateTaskTitle, deleteTask } from '../services/taskService';
 import { AddTaskForm } from '../components/AddTaskForm';
 import { TaskFilters } from '../components/TaskFilters';
 import { TaskCounters } from '../components/TaskCounters';
@@ -75,6 +75,20 @@ export function TasksPage() {
     }
   };
 
+  // Elimina una tarea (pide confirmación antes).
+  const handleDelete = async (id) => {
+    if (!window.confirm('¿Seguro que quieres eliminar esta tarea?')) return;
+    const previous = tasks;
+    setActionError('');
+    setTasks(tasks.filter((t) => t.id !== id));
+    try {
+      await deleteTask(id);
+    } catch (err) {
+      setTasks(previous);
+      setActionError(err.message);
+    }
+  };
+
   const filteredTasks = tasks.filter((t) => {
     const matchesSearch = t.title.toLowerCase().includes(searchTerm.toLowerCase().trim());
     const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
@@ -125,6 +139,7 @@ export function TasksPage() {
                   task={task}
                   onChangeStatus={handleChangeStatus}
                   onRename={handleRename}
+                  onDelete={handleDelete}
                 />
               ))}
             </ul>

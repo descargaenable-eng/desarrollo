@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const LABELS = { pendiente: 'Pendiente', 'en-progreso': 'En progreso', completada: 'Completada' };
 
-export function TaskItem({ task, onChangeStatus, onRename }) {
+export function TaskItem({ task, onChangeStatus, onRename, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(task.title);
 
@@ -41,6 +41,9 @@ export function TaskItem({ task, onChangeStatus, onRename }) {
       <div className="task-actions">
         {!editing && (
           <button type="button" className="btn-secondary" onClick={startEdit}>✏️ Renombrar</button>
+        )}
+        {!editing && (
+          <button type="button" className="btn-danger" onClick={() => onDelete(task.id)}>🗑️ Eliminar</button>
         )}
         <label className="task-select">
           <span className="sr-only">Cambiar estado de {task.title}</span>

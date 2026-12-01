@@ -31,5 +31,6 @@ Producción: `npm run build`.
 - Cambio de estado de cada tarea (se refleja al instante y se envía a la API).
 - Agregar tareas nuevas con un formulario (validación de nombre vacío).
 - Renombrar tareas existentes con el botón Renombrar.
+- Eliminar tareas con el botón Eliminar (pide confirmación).
 - Contadores por estado.
 - Estados de interfaz: cargando, error (con reintentar), sin datos y datos cargados.

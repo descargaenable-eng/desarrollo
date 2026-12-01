@@ -242,3 +242,13 @@ body {
 @media (max-width: 600px) {
   .add-form { flex-direction: column; }
 }
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid #fecaca;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.btn-danger:hover { background: #fee2e2; }
