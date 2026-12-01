@@ -1,4 +1,4 @@
-export function TaskFilters({ searchTerm, onSearchChange, statusFilter, onStatusChange, onRefresh }) {
+export function TaskFilters({ searchTerm, onSearchChange, statusFilter, onStatusChange }) {
   return (
     <section className="filter-bar" aria-label="Búsqueda y filtros de tareas">
       <div className="filter-group">
@@ -20,12 +20,6 @@ export function TaskFilters({ searchTerm, onSearchChange, statusFilter, onStatus
           <option value="en-progreso">En progreso</option>
           <option value="completada">Completada</option>
         </select>
-      </div>
-
-      <div className="filter-group">
-        <button type="button" className="btn-primary btn-full" onClick={onRefresh}>
-          ↻ Recargar tareas
-        </button>
       </div>
     </section>
   );

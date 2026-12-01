@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchTasks, updateTaskStatus, createTask, updateTaskTitle, deleteTask } from '../services/taskService';
+import { loadTasks, saveTasks, fetchSampleTasks } from '../services/taskService';
 import { AddTaskForm } from '../components/AddTaskForm';
 import { TaskFilters } from '../components/TaskFilters';
 import { TaskCounters } from '../components/TaskCounters';
@@ -11,17 +11,16 @@ export function TasksPage() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [actionError, setActionError] = useState('');
 
   // Estados de los filtros
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const loadTasks = async () => {
+  const load = async () => {
     setLoading(true);
     setError(null);
     try {
-      setTasks(await fetchTasks());
+      setTasks(await loadTasks());
     } catch (err) {
       setError(err.message || 'Ocurrió un error al cargar las tareas.');
     } finally {
@@ -29,63 +28,45 @@ export function TasksPage() {
     }
   };
 
-  // Ciclo de vida: se carga la lista una sola vez al montar el componente.
+  // Ciclo de vida: se cargan las tareas guardadas una sola vez al abrir la página.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadTasks();
+    load();
   }, []);
 
-  // Cambia el estado en la UI al instante y luego avisa a la API.
-  const handleChangeStatus = async (id, newStatus) => {
-    const previous = tasks;
-    setActionError('');
-    setTasks(tasks.map((t) => (t.id === id ? { ...t, status: newStatus } : t)));
-    try {
-      await updateTaskStatus(id, newStatus);
-    } catch (err) {
-      setTasks(previous); // si falla, se devuelve al estado anterior
-      setActionError(err.message);
-    }
+  // Actualiza la pantalla y guarda la nueva lista.
+  const update = (newTasks) => {
+    setTasks(newTasks);
+    saveTasks(newTasks);
   };
 
-  // Crea una tarea nueva: aparece arriba de la lista y se envía a la API.
-  const handleAdd = async (title) => {
-    const previous = tasks;
-    setActionError('');
-    const newTask = { id: Date.now(), title, status: 'pendiente' };
-    setTasks([newTask, ...tasks]);
-    try {
-      await createTask(title);
-    } catch (err) {
-      setTasks(previous);
-      setActionError(err.message);
-    }
+  const handleAdd = (title) => {
+    update([{ id: Date.now(), title, status: 'pendiente' }, ...tasks]);
   };
 
-  // Cambia el nombre de una tarea.
-  const handleRename = async (id, title) => {
-    const previous = tasks;
-    setActionError('');
-    setTasks(tasks.map((t) => (t.id === id ? { ...t, title } : t)));
-    try {
-      await updateTaskTitle(id, title);
-    } catch (err) {
-      setTasks(previous);
-      setActionError(err.message);
-    }
+  const handleRename = (id, title) => {
+    update(tasks.map((t) => (t.id === id ? { ...t, title } : t)));
   };
 
-  // Elimina una tarea (pide confirmación antes).
-  const handleDelete = async (id) => {
+  const handleChangeStatus = (id, status) => {
+    update(tasks.map((t) => (t.id === id ? { ...t, status } : t)));
+  };
+
+  const handleDelete = (id) => {
     if (!window.confirm('¿Seguro que quieres eliminar esta tarea?')) return;
-    const previous = tasks;
-    setActionError('');
-    setTasks(tasks.filter((t) => t.id !== id));
+    update(tasks.filter((t) => t.id !== id));
+  };
+
+  // Trae tareas de ejemplo desde la API y las suma a la lista.
+  const handleLoadSamples = async () => {
+    setLoading(true);
+    setError(null);
     try {
-      await deleteTask(id);
+      update([...(await fetchSampleTasks()), ...tasks]);
     } catch (err) {
-      setTasks(previous);
-      setActionError(err.message);
+      setError(err.message || 'No se pudieron cargar las tareas de ejemplo.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -104,45 +85,50 @@ export function TasksPage() {
     <div className="container">
       {loading && <StatusMessage type="loading" message="Cargando tareas..." />}
 
-      {!loading && error && <StatusMessage type="error" message={error} onRetry={loadTasks} />}
+      {!loading && error && <StatusMessage type="error" message={error} onRetry={load} />}
 
-      {!loading && !error && tasks.length === 0 && (
-        <StatusMessage type="empty" message="No hay tareas disponibles." onRetry={loadTasks} />
-      )}
-
-      {!loading && !error && tasks.length > 0 && (
+      {!loading && !error && (
         <>
-          <TaskCounters tasks={tasks} />
           <AddTaskForm onAdd={handleAdd} />
-          <TaskFilters
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
-            statusFilter={statusFilter}
-            onStatusChange={setStatusFilter}
-            onRefresh={loadTasks}
-          />
 
-          {actionError && <p className="action-error" role="alert">{actionError}</p>}
-
-          {filteredTasks.length === 0 ? (
+          {tasks.length === 0 ? (
             <StatusMessage
               type="empty"
-              message="No se encontraron tareas con esos filtros."
-              onRetry={resetFilters}
-              retryLabel="Limpiar filtros"
+              message="No tienes tareas todavía. Escribe un nombre arriba para crear la primera."
+              onRetry={handleLoadSamples}
+              retryLabel="Cargar tareas de ejemplo (API)"
             />
           ) : (
-            <ul className="task-list" aria-label="Lista de tareas">
-              {filteredTasks.map((task) => (
-                <TaskItem
-                  key={task.id}
-                  task={task}
-                  onChangeStatus={handleChangeStatus}
-                  onRename={handleRename}
-                  onDelete={handleDelete}
+            <>
+              <TaskCounters tasks={tasks} />
+              <TaskFilters
+                searchTerm={searchTerm}
+                onSearchChange={setSearchTerm}
+                statusFilter={statusFilter}
+                onStatusChange={setStatusFilter}
+              />
+
+              {filteredTasks.length === 0 ? (
+                <StatusMessage
+                  type="empty"
+                  message="No se encontraron tareas con esos filtros."
+                  onRetry={resetFilters}
+                  retryLabel="Limpiar filtros"
                 />
-              ))}
-            </ul>
+              ) : (
+                <ul className="task-list" aria-label="Lista de tareas">
+                  {filteredTasks.map((task) => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      onChangeStatus={handleChangeStatus}
+                      onRename={handleRename}
+                      onDelete={handleDelete}
+                    />
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </>
       )}
