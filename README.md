@@ -32,5 +32,7 @@ Producción: `npm run build`.
 - Agregar tareas nuevas con un formulario (validación de nombre vacío).
 - Renombrar tareas existentes con el botón Renombrar.
 - Eliminar tareas con el botón Eliminar (pide confirmación).
+- Las tareas se guardan en el navegador (localStorage): la lista empieza vacía y lo que crees, renombres o elimines se conserva al recargar.
+- Botón opcional para cargar tareas de ejemplo desde JSONPlaceholder (fetch + async/await).
 - Contadores por estado.
 - Estados de interfaz: cargando, error (con reintentar), sin datos y datos cargados.
