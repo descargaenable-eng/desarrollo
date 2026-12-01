@@ -93,3 +93,24 @@ export async function deleteTask(id) {
     throw new Error('No se pudo eliminar la tarea en el servidor.');
   }
 }
+
+// ---- Almacenamiento local (localStorage) ----
+const STORAGE_KEY = 'tasks';
+
+// Carga las tareas guardadas en el navegador (lista vacía si no hay ninguna).
+export async function loadTasks() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    throw new Error('No se pudieron leer las tareas guardadas.');
+  }
+}
+
+// Guarda la lista completa de tareas en el navegador.
+export function saveTasks(tasks) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+
+// Trae tareas de ejemplo desde la API.
+export const fetchSampleTasks = fetchTasks;
